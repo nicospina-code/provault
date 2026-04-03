@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProVault — Tu Bóveda de Rendimiento</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --pv-black: #0a0a0a;
+      --pv-dark: #111111;
+      --pv-card: #181818;
+      --pv-card-hover: #1f1f1f;
+      --pv-border: #2a2a2a;
+      --pv-orange: #ff6200;
+      --pv-orange-glow: #ff620033;
+      --pv-orange-light: #ff8533;
+      --pv-white: #f5f5f5;
+      --pv-muted: #888888;
+      --pv-green: #39ff14;
+      --pv-font-display: 'Bebas Neue', sans-serif;
+      --pv-font-body: 'Barlow', sans-serif;
+      --pv-font-cond: 'Barlow Condensed', sans-serif;
+      --pv-radius: 12px;
+      --pv-transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--pv-black);
+      color: var(--pv-white);
+      font-family: var(--pv-font-body);
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ── NAVBAR ── */
+    .pv-navbar {
+      background: rgba(10, 10, 10, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--pv-border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 0.7rem 0;
+    }
+
+    .pv-navbar__brand {
+      font-family: var(--pv-font-display);
+      font-size: 1.9rem;
+      letter-spacing: 3px;
+      color: var(--pv-white) !important;
+      text-decoration: none;
+      line-height: 1;
+    }
+
+    .pv-navbar__brand span {
+      color: var(--pv-orange);
+    }
+
+    .pv-navbar__tagline {
+      font-family: var(--pv-font-cond);
+      font-size: 0.62rem;
+      letter-spacing: 4px;
+      color: var(--pv-muted);
+      text-transform: uppercase;
+      display: block;
+      margin-top: -2px;
+    }
+
+    .pv-navbar__wa {
+      background: #25D366;
+      color: #fff !important;
+      font-family: var(--pv-font-cond);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+      padding: 0.45rem 1.1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: var(--pv-transition);
+    }
+
+    .pv-navbar__wa:hover {
+      background: #1ebe5d;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(37, 211, 102, .3);
+    }
+
+    /* ── HERO ── */
+    .pv-hero {
+      position: relative;
+      min-height: 88vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .pv-hero__bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(255, 98, 0, .11) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 10% 80%, rgba(255, 98, 0, .05) 0%, transparent 60%);
+    }
+
+    .pv-hero__grid {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(var(--pv-border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--pv-border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: .3;
+      mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    .pv-hero__wm {
+      position: absolute;
+      right: -2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--pv-font-display);
+      font-size: clamp(8rem, 20vw, 18rem);
+      color: rgba(255, 98, 0, .04);
+      line-height: 1;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .pv-hero__eyebrow {
+      font-family: var(--pv-font-cond);
+      font-size: .78rem;
+      letter-spacing: 6px;
+      color: var(--pv-orange);
+      text-transform: uppercase;
+      margin-bottom: .9rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .pv-hero__eyebrow::before {
+      content: '';
+      width: 32px;
+      height: 2px;
+      background: var(--pv-orange);
+      display: inline-block;
+    }
+
+    .pv-hero__title {
+      font-family: var(--pv-font-display);
+      font-size: clamp(3.2rem, 8.5vw, 7rem);
+      line-height: .92;
+      letter-spacing: 2px;
+      margin-bottom: 1.4rem;
+    }
+
+    .pv-hero__title .acc {
+      color: var(--pv-orange);
+    }
+
+    .pv-hero__desc {
+      font-size: 1rem;
+      color: var(--pv-muted);
+      line-height: 1.7;
+      max-width: 460px;
+      margin-bottom: 2.2rem;
+      font-weight: 300;
+    }
+
+    .pv-hero__cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .9rem;
+      align-items: center;
+    }
+
+    .pv-btn-primary {
+      background: var(--pv-orange);
+      color: #000 !important;
+      font-family: var(--pv-font-cond);
+      font-weight: 700;
+      font-size: .9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: .8rem 1.8rem;
+      border-radius: 4px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      transition: var(--pv-transition);
+      border: none;
+      cursor: pointer;
+    }
+
+    .pv-btn-primary:hover {
+      background: var(--pv-orange-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--pv-orange-glow);
+      color: #000 !important;
+    }
+
+    .pv-btn-outline {
+      background: transparent;
+      color: var(--pv-white) !important;
+      font-family: var(--pv-font-cond);
+      font-weight: 600;
+      font-size: .9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: .8rem 1.8rem;
+      border-radius: 4px;
+      text-decoration: none;
+      border: 1px solid var(--pv-border);
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      transition: var(--pv-transition);
+    }
+
+    .pv-btn-outline:hover {
+      border-color: var(--pv-orange);
+      color: var(--pv-orange) !important;
+    }
+
+    .pv-hero__stats {
+      display: flex;
+      gap: 2.2rem;
+      margin-top: 3rem;
+      padding-top: 2.2rem;
+      border-top: 1px solid var(--pv-border);
+    }
+
+    .pv-hero__stat-num {
+      font-family: var(--pv-font-display);
+      font-size: 2rem;
+      color: var(--pv-orange);
+      line-height: 1;
+    }
+
+    .pv-hero__stat-lbl {
+      font-family: var(--pv-font-cond);
+      font-size: .72rem;
+      letter-spacing: 2px;
+      color: var(--pv-muted);
+      text-transform: uppercase;
+      margin-top: .15rem;
+    }
+
+    /* ── FILTER BAR ── */
+    .pv-filter {
+      background: var(--pv-dark);
+      border-top: 1px solid var(--pv-border);
+      border-bottom: 1px solid var(--pv-border);
+      padding: 1rem 0;
+      position: sticky;
+      top: 61px;
+      z-index: 100;
+    }
+
+    .pv-filter__wrap {
+      display: flex;
+      gap: .5rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .pv-filter__wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pv-filter__btn {
+      background: transparent;
+      border: 1px solid var(--pv-border);
+      color: var(--pv-muted);
+      font-family: var(--pv-font-cond);
+      font-weight: 600;
+      font-size: .78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: .45rem 1.1rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--pv-transition);
+      white-space: nowrap;
+    }
+
+    .pv-filter__btn:hover,
+    .pv-filter__btn.active {
+      background: var(--pv-orange);
+      border-color: var(--pv-orange);
+      color: #000;
+    }
+
+    /* ── SECTION ── */
+    .pv-section {
+      padding: 3.5rem 0;
+      border-bottom: 1px solid var(--pv-border);
+    }
+
+    .pv-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .pv-cat-sub {
+      font-family: var(--pv-font-cond);
+      font-size: .72rem;
+      letter-spacing: 4px;
+      color: var(--pv-orange);
+      text-transform: uppercase;
+      margin-bottom: .2rem;
+    }
+
+    .pv-cat-title {
+      font-family: var(--pv-font-display);
+      font-size: clamp(1.7rem, 3.5vw, 2.8rem);
+      letter-spacing: 1.5px;
+      margin-bottom: 1.75rem;
+    }
+
+    /* ── CARD ── */
+    .pv-card {
+      background: var(--pv-card);
+      border: 1px solid var(--pv-border);
+      border-radius: var(--pv-radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      transition: var(--pv-transition);
+      position: relative;
+    }
+
+    .pv-card:hover {
+      background: var(--pv-card-hover);
+      border-color: var(--pv-orange);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(255, 98, 0, .12);
+    }
+
+    .pv-card__bar {
+      height: 3px;
+      background: linear-gradient(90deg, var(--pv-orange), var(--pv-orange-light));
+    }
+
+    /* imagen area */
+    /* image area */
+    .pv-card__img {
+      background: #161616;
+      height: 185px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pv-card__img img {
+      width: 60%;
+      height: auto;
+      object-fit: cover;
+      transition: transform .4s;
+    }
+
+    .pv-card:hover .pv-card__img img {
+      transform: scale(1.05);
+    }
+
+    .pv-card__img img {
+      transform: translateY(9px);
+    }
+
+    /* placeholder shown when no src */
+    .pv-card__img img[src=""],
+    .pv-card__img img:not([src]) {
+      display: none;
+    }
+
+    .pv-card__img img[src=""]~.pv-placeholder,
+    .pv-card__img img:not([src])~.pv-placeholder {
+      display: flex;
+    }
+
+    .pv-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      color: var(--pv-muted);
+      font-family: var(--pv-font-cond);
+      font-size: .7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      position: absolute;
+      inset: 0;
+    }
+
+    .pv-placeholder svg {
+      opacity: .25;
+    }
+
+    .pv-card__badge {
+      position: absolute;
+      top: .65rem;
+      left: .65rem;
+      font-family: var(--pv-font-cond);
+      font-weight: 700;
+      font-size: .62rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: .18rem .55rem;
+      border-radius: 3px;
+      background: var(--pv-orange);
+      color: #000;
+    }
+
+    .pv-card__badge--new {
+      background: var(--pv-green);
+      color: #000;
+    }
+
+    .pv-card__badge--gold {
+      background: linear-gradient(90deg, #b8860b, #ffd700);
+      color: #000;
+    }
+
+    .pv-card__badge--red {
+      background: #e63946;
+      color: #fff;
+    }
+
+    .pv-card__badge--blue {
+      background: #4361ee;
+      color: #fff;
+    }
+
+    .pv-card__body {
+      padding: 1.1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pv-card__cat {
+      font-family: var(--pv-font-cond);
+      font-size: .68rem;
+      letter-spacing: 3px;
+      color: var(--pv-orange);
+      text-transform: uppercase;
+      margin-bottom: .35rem;
+    }
+
+    .pv-card__name {
+      font-family: var(--pv-font-display);
+      font-size: 1.15rem;
+      letter-spacing: .8px;
+      line-height: 1.1;
+      margin-bottom: .5rem;
+    }
+
+    .pv-card__desc {
+      font-size: .8rem;
+      color: var(--pv-muted);
+      line-height: 1.55;
+      font-weight: 300;
+      margin-bottom: .85rem;
+    }
+
+    .pv-card__feats {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 1rem;
+    }
+
+    .pv-card__feats li {
+      font-size: .76rem;
+      color: #aaa;
+      padding: .15rem 0;
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+    }
+
+    .pv-card__feats li::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      background: var(--pv-green);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pv-card__footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: .85rem;
+      border-top: 1px solid var(--pv-border);
+    }
+
+    .pv-card__price {
+      font-family: var(--pv-font-display);
+      font-size: 1.45rem;
+      color: var(--pv-orange);
+      line-height: 1;
+    }
+
+    .pv-card__size {
+      font-family: var(--pv-font-cond);
+      font-size: .65rem;
+      color: var(--pv-muted);
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    .pv-card__buy {
+      background: var(--pv-orange);
+      color: #000 !important;
+      font-family: var(--pv-font-cond);
+      font-weight: 700;
+      font-size: .72rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: .5rem .9rem;
+      border-radius: 4px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      transition: var(--pv-transition);
+      white-space: nowrap;
+    }
+
+    .pv-card__buy:hover {
+      background: var(--pv-orange-light);
+      transform: scale(1.04);
+      box-shadow: 0 4px 16px var(--pv-orange-glow);
+      color: #000 !important;
+    }
+
+    /* price review tag */
+    .pv-card__price.review {
+      font-size: .85rem;
+      color: var(--pv-muted);
+      font-family: var(--pv-font-cond);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── WHY SECTION ── */
+    .pv-why {
+      background: var(--pv-dark);
+      border-top: 1px solid var(--pv-border);
+      border-bottom: 1px solid var(--pv-border);
+      padding: 4rem 0;
+    }
+
+    .pv-why__card {
+      background: var(--pv-card);
+      border: 1px solid var(--pv-border);
+      border-radius: var(--pv-radius);
+      padding: 1.75rem 1.4rem;
+      height: 100%;
+      transition: var(--pv-transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pv-why__card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--pv-orange), transparent);
+      opacity: 0;
+      transition: var(--pv-transition);
+    }
+
+    .pv-why__card:hover::before {
+      opacity: 1;
+    }
+
+    .pv-why__card:hover {
+      border-color: var(--pv-orange);
+      transform: translateY(-3px);
+    }
+
+    .pv-why__icon {
+      font-size: 1.8rem;
+      margin-bottom: .8rem;
+      display: block;
+    }
+
+    .pv-why__title {
+      font-family: var(--pv-font-cond);
+      font-weight: 700;
+      font-size: .92rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+
+    .pv-why__text {
+      font-size: .82rem;
+      color: var(--pv-muted);
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    /* ── CTA ── */
+    .pv-cta {
+      position: relative;
+      background: var(--pv-black);
+      padding: 4.5rem 0;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .pv-cta__bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(255, 98, 0, .09), transparent 70%);
+    }
+
+    .pv-cta__title {
+      font-family: var(--pv-font-display);
+      font-size: clamp(2.2rem, 5.5vw, 4.5rem);
+      letter-spacing: 2px;
+      line-height: 1;
+      margin-bottom: .9rem;
+    }
+
+    .pv-cta__sub {
+      font-size: .95rem;
+      color: var(--pv-muted);
+      margin-bottom: 2.2rem;
+      font-weight: 300;
+    }
+
+    .pv-cta__wa {
+      background: #25D366;
+      color: #fff !important;
+      font-family: var(--pv-font-cond);
+      font-weight: 700;
+      font-size: .95rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: .95rem 2.2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .7rem;
+      transition: var(--pv-transition);
+    }
+
+    .pv-cta__wa:hover {
+      background: #1ebe5d;
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 40px rgba(37, 211, 102, .35);
+      color: #fff !important;
+    }
+
+    /* ── FOOTER ── */
+    .pv-footer {
+      background: var(--pv-dark);
+      border-top: 1px solid var(--pv-border);
+      padding: 2.2rem 0 1.4rem;
+    }
+
+    .pv-footer__brand {
+      font-family: var(--pv-font-display);
+      font-size: 1.7rem;
+      letter-spacing: 3px;
+    }
+
+    .pv-footer__brand span {
+      color: var(--pv-orange);
+    }
+
+    .pv-footer__tag {
+      font-family: var(--pv-font-cond);
+      font-size: .62rem;
+      letter-spacing: 4px;
+      color: var(--pv-muted);
+      text-transform: uppercase;
+    }
+
+    .pv-footer__copy {
+      font-size: .75rem;
+      color: var(--pv-muted);
+    }
+
+    /* ── FLOAT WA ── */
+    .pv-float {
+      position: fixed;
+      bottom: 1.6rem;
+      right: 1.6rem;
+      background: #25D366;
+      color: #fff;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      text-decoration: none;
+      z-index: 999;
+      box-shadow: 0 4px 20px rgba(37, 211, 102, .4);
+      transition: var(--pv-transition);
+    }
+
+    .pv-float:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 30px rgba(37, 211, 102, .6);
+      color: #fff;
+    }
+
+    .pv-float::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid rgba(37, 211, 102, .4);
+      animation: pv-pulse 2s infinite;
+    }
+
+    @keyframes pv-pulse {
+      0% {
+        transform: scale(1);
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(1.5);
+        opacity: 0
+      }
+    }
+
+    /* ── FADE IN ── */
+    .pv-fade {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+
+    .pv-fade.on {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── SECTION LABEL (NAV) ── */
+    .pv-nav-link {
+      color: var(--pv-muted) !important;
+      font-family: var(--pv-font-cond);
+      font-size: .8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: var(--pv-transition);
+    }
+
+    .pv-nav-link:hover {
+      color: var(--pv-orange) !important;
+    }
+
+    @media(max-width:767px) {
+      .pv-hero {
+        min-height: 72vh;
+      }
+
+      .pv-hero__stats {
+        gap: 1.4rem;
+      }
+    }
+
+    .pv-card__img img {
+      width: 75%;
+    }
+
+
+    @media (max-width: 576px) {
+      .pv-card__footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .pv-card__buy {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="pv-navbar">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <a href="#" class="pv-navbar__brand">Pro<span>Vault</span><span class="pv-navbar__tagline">Tu bóveda de
+          rendimiento</span></a>
+      <div class="d-flex align-items-center gap-3">
+        <div class="d-none d-md-flex gap-3">
+          <a href="#catalogo" class="pv-nav-link">Catálogo</a>
+          <a href="#nosotros" class="pv-nav-link">Nosotros</a>
+        </div>
+        <a href="https://wa.me/573222348168?text=Hola%20ProVault!%20Quiero%20informaci%C3%B3n%20sobre%20sus%20productos."
+          target="_blank" class="pv-navbar__wa">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg>
+          Contáctanos
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="pv-hero">
+    <div class="pv-hero__bg"></div>
+    <div class="pv-hero__grid"></div>
+    <div class="pv-hero__wm">PROVAULT</div>
+    <div class="container position-relative">
+      <div class="col-lg-7">
+        <p class="pv-hero__eyebrow">Suplementos para Atletas</p>
+        <h1 class="pv-hero__title">ELEVA TU<br><span class="acc">RENDIMIENTO</span><br>AL MÁXIMO</h1>
+        <p class="pv-hero__desc">Proteínas, creatinas y suplementos premium para atletas que no aceptan límites. Calidad
+          certificada, resultados comprobados.</p>
+        <div class="pv-hero__cta">
+          <a href="#catalogo" class="pv-btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            Ver catálogo
+          </a>
+          <a href="https://wa.me/573222348168?text=Hola%20ProVault!%20Quiero%20pedir." target="_blank"
+            class="pv-btn-outline">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg>
+            Pedir ahora
+          </a>
+        </div>
+        <div class="pv-hero__stats">
+          <div>
+            <div class="pv-hero__stat-num">+50</div>
+            <div class="pv-hero__stat-lbl">Productos</div>
+          </div>
+          <div>
+            <div class="pv-hero__stat-num">100%</div>
+            <div class="pv-hero__stat-lbl">Calidad</div>
+          </div>
+          <div>
+            <div class="pv-hero__stat-num">5★</div>
+            <div class="pv-hero__stat-lbl">Valoración</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FILTER BAR ═══ -->
+  <div class="pv-filter" id="catalogo">
+    <div class="container">
+      <div class="pv-filter__wrap">
+        <button class="pv-filter__btn active" data-filter="all">Todos</button>
+        <button class="pv-filter__btn" data-filter="whey">Proteína Whey</button>
+        <button class="pv-filter__btn" data-filter="titan-army">Titan Army</button>
+        <button class="pv-filter__btn" data-filter="titan-plus">Titan Plus</button>
+        <button class="pv-filter__btn" data-filter="mass">Ganadores de Masa</button>
+        <button class="pv-filter__btn" data-filter="isolate">Proteínas Aisladas</button>
+        <button class="pv-filter__btn" data-filter="creatina">Creatina</button>
+        <button class="pv-filter__btn" data-filter="aminos">Aminoácidos</button>
+        <button class="pv-filter__btn" data-filter="pre">Pre-Entrenos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CATALOGUE ═══ -->
+  <main style="padding:2.5rem 0;">
+    <div class="container" id="cat-container">
+
+      <!-- ─── 1. WHEY ─── -->
+      <section class="pv-section" data-category="whey">
+        <p class="pv-cat-sub">Proteína de Suero</p>
+        <h2 class="pv-cat-title">PROTEÍNAS WHEY</h2>
+        <div class="row g-3">
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Whey_Sachets.png" alt="Whey Sachets">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+                <span class="pv-card__badge pv-card__badge--new">Nuevo</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Whey · Vainilla</div>
+                <div class="pv-card__name">PROTEINA WHEY SACHETS</div>
+                <p class="pv-card__desc">Porción individual perfecta para llevar. Sin excusas para no tomar tu proteína.
+                </p>
+                <ul class="pv-card__feats">
+                  <li>Porción individual</li>
+                  <li>Fácil de llevar</li>
+                  <li>Alta calidad</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$6900</div>
+                    <div class="pv-card__size">COP · Por sachet</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Whey%20Sachets*%0APrecio%3A%20%244.800%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Whey_2_Lbs.png" alt="Whey 2 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+                <span class="pv-card__badge">Popular</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Whey · Vainilla</div>
+                <div class="pv-card__name">Proteina WHEY 2 LBS</div>
+                <p class="pv-card__desc">Proteína de suero premium. Alto contenido proteico por porción para ganancia
+                  muscular efectiva.</p>
+                <ul class="pv-card__feats">
+                  <li>Alta concentración</li>
+                  <li>Varios sabores</li>
+                  <li>Digestión rápida</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$170.000</div>
+                    <div class="pv-card__size">COP · 2 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Whey%202%20Lbs*%0APrecio%3A%20%24125.350%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Whey_5_Lbs.png" alt="Whey 5 Lbs Vainilla">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+                <span class="pv-card__badge pv-card__badge--gold">Premium</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Whey · VAINILLA</div>
+                <div class="pv-card__name">Proteina WHEY 5 LBS</div>
+                <p class="pv-card__desc">Presentación familiar con el mejor precio por porción. Sabor vainilla premium
+                  irresistible.</p>
+                <ul class="pv-card__feats">
+                  <li>Mejor precio/porción</li>
+                  <li>Sabor vainilla</li>
+                  <li>Gran rendimiento</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$365.000</div>
+                    <div class="pv-card__size">COP · 5 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Whey%205%20Lbs%20Vainilla*%0APrecio%3A%20%24260.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Whey_10_Lbs.png" alt="Whey 10 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+                <span class="pv-card__badge">Top Valor</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Whey · Vainilla</div>
+                <div class="pv-card__name">Proteina WHEY 10 LBS</div>
+                <p class="pv-card__desc">El mejor precio por kilogramo de proteína. Para atletas serios que consumen a
+                  diario.</p>
+                <ul class="pv-card__feats">
+                  <li>Máximo rendimiento</li>
+                  <li>Precio imbatible</li>
+                  <li>Calidad garantizada</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$610.000</div>
+                    <div class="pv-card__size">COP · 10 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Whey%2010%20Lbs*%0APrecio%3A%20%24442.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── 2. TITAN ARMY ─── -->
+      <section class="pv-section" data-category="titan-army">
+        <p class="pv-cat-sub">💪 Titan Army</p>
+        <h2 class="pv-cat-title">TITAN ARMY</h2>
+        <div class="row g-3">
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Titan_Army 2_Lbs.png" alt="Titan Army 2 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+                <span class="pv-card__badge">Accesible</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Titan Army · Vainilla</div>
+                <div class="pv-card__name">Proteina TITAN ARMY 2 LBS</div>
+                <p class="pv-card__desc">Proteína de suero premium sabor vainilla. La puerta de entrada a la familia
+                  Titan.</p>
+                <ul class="pv-card__feats">
+                  <li>Sabor vainilla</li>
+                  <li>Proteína premium</li>
+                  <li>Fácil digestión</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$69.000</div>
+                    <div class="pv-card__size">COP · 2 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Titan%20Army%202%20Lbs%20Vainilla*%0APrecio%3A%20%2449.100%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Titan_Army 5_Lbs.png" alt="Titan Army 5 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+                <span class="pv-card__badge">Top Ventas</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Titan Army · Vainilla</div>
+                <div class="pv-card__name">Proteina TITAN ARMY 5 LBS</div>
+                <p class="pv-card__desc">El más vendido de la línea Titan. Proteína de alto rendimiento en presentación
+                  familiar.</p>
+                <ul class="pv-card__feats">
+                  <li>Mejor precio/porción</li>
+                  <li>Sabor vainilla</li>
+                  <li>Alta calidad</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$130.000</div>
+                    <div class="pv-card__size">COP · 5 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Titan%20Army%205%20Lbs%20Vainilla*%0APrecio%3A%20%2498.800%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/titan-army-12lb-vitanas-768x768 (1).png" alt="Titan Army 12 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+                <span class="pv-card__badge pv-card__badge--gold">Mega Valor</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Titan Army · 12 Lbs</div>
+                <div class="pv-card__name">TITAN ARMY 12 LBS VAINILLA</div>
+                <p class="pv-card__desc">La presentación más grande de Titan. Para atletas que entrenan duro todos los
+                  días.</p>
+                <ul class="pv-card__feats">
+                  <li>12 Lbs de proteína</li>
+                  <li>Precio imbatible/kg</li>
+                  <li>Meses de suministro</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$240.000</div>
+                    <div class="pv-card__size">COP · 12 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Titan%20Army%2012%20Lbs%20Vainilla*%0APrecio%3A%20%24166.550%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── 3. TITAN PLUS ─── -->
+      <section class="pv-section" data-category="titan-plus">
+        <p class="pv-cat-sub">💥 Titan Plus</p>
+        <h2 class="pv-cat-title">TITAN PLUS</h2>
+        <div class="row g-3">
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Titan Plus 2 Lbs.png" alt="Titan Plus 2 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Titan Plus · VAINILLA </div>
+                <div class="pv-card__name">Proteina TITAN PLUS 2 LBS</div>
+                <p class="pv-card__desc">Fórmula mejorada de la línea Titan con mayor perfil nutricional. Sabor
+                  vainilla.</p>
+                <ul class="pv-card__feats">
+                  <li>Fórmula mejorada</li>
+                  <li>Mayor perfil nutricional</li>
+                  <li>Sabor vainilla</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$68.000</div>
+                    <div class="pv-card__size">COP · 2 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Titan%20Plus%202%20Lbs%20Vainilla*%0APrecio%3A%20%2448.400%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Titan Plus 5 Lbs.png" alt="Titan Plus 5 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+                <span class="pv-card__badge">Popular</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Titan Plus · vainilla</div>
+                <div class="pv-card__name">Proteina TITAN PLUS 5 LBS</div>
+                <p class="pv-card__desc">La opción más equilibrada de la línea Plus. Rendimiento y precio perfectos para
+                  entrenamientos frecuentes.</p>
+                <ul class="pv-card__feats">
+                  <li>Fórmula Plus</li>
+                  <li>Presentación familiar</li>
+                  <li>Máximo resultado</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$148.000</div>
+                    <div class="pv-card__size">COP · 5 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Titan%20Plus%205%20Lbs*%0APrecio%3A%20%24105.700%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Titan Plus 10 Lbs.png" alt="Titan Plus 10 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+                <span class="pv-card__badge pv-card__badge--gold">Mega Valor</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Titan Plus · Vainilla</div>
+                <div class="pv-card__name">proteina TITAN PLUS 10 LBS</div>
+                <p class="pv-card__desc">La inversión más inteligente de la línea Plus. Suministro para meses de
+                  entrenamiento serio.</p>
+                <ul class="pv-card__feats">
+                  <li>10 Lbs de proteína</li>
+                  <li>Mejor $/porción</li>
+                  <li>Calidad Plus</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$250.000</div>
+                    <div class="pv-card__size">COP · 10 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Titan%20Plus%2010%20Lbs*%0APrecio%3A%20%24180.400%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── 4. GANADORES DE MASA ─── -->
+      <section class="pv-section" data-category="mass">
+        <p class="pv-cat-sub">🥩 Hipercalóricos</p>
+        <h2 class="pv-cat-title">GANADORES DE MASA</h2>
+        <div class="row g-3">
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img">
+                <img src="Img/Titan_Beef_Mass_5_Lb.png" alt=Titan Beef Mass 5 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Beef Mass · Vainilla</div>
+                <div class="pv-card__name">Proteina TITAN BEEF MASS 5 LBS</div>
+                <p class="pv-card__desc">Ganador de masa con proteína de res. Alta densidad calórica para volumen
+                  rápido.</p>
+                <ul class="pv-card__feats">
+                  <li>Proteína de res</li>
+                  <li>Alta densidad calórica</li>
+                  <li>Vainilla</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$155.000</div>
+                    <div class="pv-card__size">COP · 5 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Titan%20Beef%20Mass%205%20Lbs%20Vainilla*%0APrecio%3A%20%24112.600%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Titan_Beef_Mass_5_Lb.png" alt="Titan Beef Mass 2 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--new">Consultar</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Beef Mass · vainilla</div>
+                <div class="pv-card__name">Proteina TITAN BEEF MASS 2 LBS</div>
+                <p class="pv-card__desc">Versión 2 Lbs del ganador de masa con proteína de res. Sabor vainilla.</p>
+                <ul class="pv-card__feats">
+                  <li>Proteína de res</li>
+                  <li>Fácil digestión</li>
+                  <li>Vainilla</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price review">Consultar</div>
+                    <div class="pv-card__size">Precio disponible</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20precio%20de%3A%0A%0A*Titan%20Beef%20Mass%202%20Lbs%20Vainilla*%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Consultar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Megabolic_Mass.png" alt="Megabolic Mass">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Mass Gainer · 912 g</div>
+                <div class="pv-card__name">MEGABOLIC MASS 912 G</div>
+                <p class="pv-card__desc">Hipercalórico compacto de alto rendimiento. Ideal para empezar a ganar masa sin
+                  grandes inversiones.</p>
+                <ul class="pv-card__feats">
+                  <li>Hipercalórico</li>
+                  <li>Proteína + carbos</li>
+                  <li>Económico</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$60.000</div>
+                    <div class="pv-card__size">COP · 912 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Megabolic%20Mass%20912%20g*%0APrecio%3A%20%2438.750%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Mega_Gainer_2_Lbs.png" alt="Mega Gainer 2 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Mega Gainer · Vainilla</div>
+                <div class="pv-card__name">Proteina MEGA GAINER 2 LBS</div>
+                <p class="pv-card__desc">Ganador de masa clásico para empezar tu etapa de volumen con el pie derecho.
+                </p>
+                <ul class="pv-card__feats">
+                  <li>Ganancia de masa</li>
+                  <li>Alta energía</li>
+                  <li>Económico</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$75.000</div>
+                    <div class="pv-card__size">COP · 2 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Mega%20Gainer%202%20Lbs*%0APrecio%3A%20%2445.600%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Mega_Gainer_5_Lbs.png" alt="Mega Gainer 5 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Popular</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Mega Gainer · Vainilla</div>
+                <div class="pv-card__name">Proteina MEGA GAINER 5 LBS</div>
+                <p class="pv-card__desc">La presentación más popular del Mega Gainer. Ideal para fases de volumen
+                  prolongadas.</p>
+                <ul class="pv-card__feats">
+                  <li>Alta densidad calórica</li>
+                  <li>Para ganar masa</li>
+                  <li>Gran rendimiento</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$145.000</div>
+                    <div class="pv-card__size">COP · 5 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Mega%20Gainer%205%20Lbs*%0APrecio%3A%20%24101.400%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Super_Mega_Gainer_2_Lbs.png" alt="Super Mega Gainer 2 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">SMG · vainilla</div>
+                <div class="pv-card__name">Ptoteina SUPER MEGA GAINER 2 LBS</div>
+                <p class="pv-card__desc">La versión súper del clásico. Mayor densidad calórica para resultados más
+                  rápidos en volumen.</p>
+                <ul class="pv-card__feats">
+                  <li>Fórmula super</li>
+                  <li>Más calorías</li>
+                  <li>Volumen rápido</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$59.000</div>
+                    <div class="pv-card__size">COP · 2 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Super%20Mega%20Gainer%202%20Lbs*%0APrecio%3A%20%2441.850%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Super_Mega_Gainer_5_Lbs.png" alt="Super Mega Gainer 5 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">SMG · vainilla</div>
+                <div class="pv-card__name">Ptoteina SUPER MEGA GAINER 5 LBS</div>
+                <p class="pv-card__desc">La presentación media del Super Mega Gainer. Relación precio-rendimiento
+                  imbatible.</p>
+                <ul class="pv-card__feats">
+                  <li>Alta densidad</li>
+                  <li>Mejor precio/porción</li>
+                  <li>Fórmula avanzada</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$130.000</div>
+                    <div class="pv-card__size">COP · 5 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Super%20Mega%20Gainer%205%20Lbs*%0APrecio%3A%20%2492.300%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Super_Mega_Gainer-10_Lbs.png" alt="Super Mega Gainer 10 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--gold">Mega Valor</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">SMG · VAINILLA</div>
+                <div class="pv-card__name">PROTEINA SUPER MEGA GAINER 10 LBS</div>
+                <p class="pv-card__desc">El rey de los hipercalóricos. Meses de suministro al mejor precio por porción
+                  del mercado.</p>
+                <ul class="pv-card__feats">
+                  <li>10 Lbs de gainer</li>
+                  <li>Precio imbatible</li>
+                  <li>Para serios</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$220.000</div>
+                    <div class="pv-card__size">COP · 10 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Super%20Mega%20Gainer%2010%20Lbs*%0APrecio%3A%20%24161.900%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Nitro_Mass_2_Lbs.png" alt="Nitro Mass 2 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Nitro Mass · VAINILLA</div>
+                <div class="pv-card__name">PROTEINA NITRO MASS 2 LBS</div>
+                <p class="pv-card__desc">Ganador de masa con fórmula Nitro de alta absorción. Para atletas que buscan
+                  más.</p>
+                <ul class="pv-card__feats">
+                  <li>Fórmula Nitro</li>
+                  <li>Alta absorción</li>
+                  <li>Volumen efectivo</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$99.000</div>
+                    <div class="pv-card__size">COP · 2 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Nitro%20Mass%202%20Lbs*%0APrecio%3A%20%2471.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Barbarus_910g.png" alt="Barbarus 910 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Barbarus · VAINILLA</div>
+                <div class="pv-card__name">proteina BARBARUS 910 G</div>
+                <p class="pv-card__desc">Hipercalórico premium de alto impacto. Diseñado para atletas que buscan volumen
+                  real.</p>
+                <ul class="pv-card__feats">
+                  <li>Fórmula premium</li>
+                  <li>Alto impacto</li>
+                  <li>Volumen real</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$155.000</div>
+                    <div class="pv-card__size">COP · 910 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Barbarus%20910%20g*%0APrecio%3A%20%24109.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Barbarus_1820g (2).png" alt="Barbarus 1820 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--gold">Premium</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Barbarus · vainilla</div>
+                <div class="pv-card__name">proteina BARBARUS 1820 G</div>
+                <p class="pv-card__desc">La presentación grande del hipercalórico premium. Doble suministro para
+                  resultados continuos.</p>
+                <ul class="pv-card__feats">
+                  <li>1820 g de gainer</li>
+                  <li>Fórmula premium</li>
+                  <li>Mejor precio/kg</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$265.000</div>
+                    <div class="pv-card__size">COP · 1820 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Barbarus%201820%20g*%0APrecio%3A%20%24190.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Proteína_Hipercalórica_VM100.png" alt="VM100 Super 3 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Hipercalórico · 3 Lbs</div>
+                <div class="pv-card__name">PROTEÍNA HIPERCALÓRICA VM100 SUPER</div>
+                <p class="pv-card__desc">Proteína hipercalórica VM100 en presentación de 3 Lbs. Equilibrio perfecto
+                  entre proteína y calorías.</p>
+                <ul class="pv-card__feats">
+                  <li>Hipercalórica</li>
+                  <li>VM100</li>
+                  <li>3 Lbs</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$75.000</div>
+                    <div class="pv-card__size">COP · 3 Lbs</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Prote%C3%ADna%20Hipercal%C3%B3rica%20VM100%20Super%203%20Lbs*%0APrecio%3A%20%2447.350%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── 5. AISLADAS ─── -->
+      <section class="pv-section" data-category="isolate">
+        <p class="pv-cat-sub">🧬 Proteínas Especiales</p>
+        <h2 class="pv-cat-title">PROTEÍNAS AISLADAS</h2>
+        <div class="row g-3">
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Isolate_Gourmet_Sachets.png" alt="Isolate Gourmet Sachet">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--new">Nuevo</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Gourmet · Sachet 34g</div>
+                <div class="pv-card__name">Proteina ISOLATE GOURMET SACHET</div>
+                <p class="pv-card__desc">Aislado gourmet en porción individual. Prueba la calidad sin compromiso.</p>
+                <ul class="pv-card__feats">
+                  <li>Sin lactosa</li>
+                  <li>Aislado puro</li>
+                  <li>34g por sachet</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$10.000</div>
+                    <div class="pv-card__size">COP · 34 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Isolate%20Gourmet%20Sachet%2034g*%0APrecio%3A%20%247.250%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Isolate_Gourmet_2Lbs.png" alt="Isolate Gourmet 2 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--gold">Premium</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Isolate · Vainilla</div>
+                <div class="pv-card__name">Proteina ISOLATE GOURMET 2 LBS</div>
+                <p class="pv-card__desc">Aislado gourmet en vainilla orgánica. Sin lactosa, para máxima definición y
+                  calidad superior.</p>
+                <ul class="pv-card__feats">
+                  <li>Vainilla orgánica</li>
+                  <li>Sin lactosa</li>
+                  <li>Gourmet</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$205.000</div>
+                    <div class="pv-card__size">COP · 2LB</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20precio%20de%3A%0A%0A*Isolate%20Gourmet%202%20Lbs%20Vainilla%20Org%C3%A1nica*%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Consultar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Isolate_Gourmet_5_Lbs.png" alt="Isolate Gourmet 5 Lbs">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--gold">Premium</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Isolate · 5 Lbs</div>
+                <div class="pv-card__name">proteina ISOLATE GOURMET 5 LBS</div>
+                <p class="pv-card__desc">La presentación grande del aislado gourmet. Vainilla orgánica en su máxima
+                  expresión.</p>
+                <ul class="pv-card__feats">
+                  <li>Vainilla orgánica</li>
+                  <li>Sin lactosa</li>
+                  <li>5 Lbs premium</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$450.000</div>
+                    <div class="pv-card__size">COP · 5LB</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20precio%20de%3A%0A%0A*Isolate%20Gourmet%205%20Lbs%20Vainilla%20Org%C3%A1nica*%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Iso_Whey_510g.png" alt="Iso Whey 510 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Isolate · Whey 100%</div>
+                <div class="pv-card__name">proteina ISO WHEY 510 G</div>
+                <p class="pv-card__desc">Proteína aislada 100% pura. Máxima concentración, mínimas grasas e hidratos.
+                </p>
+                <ul class="pv-card__feats">
+                  <li>100% aislado</li>
+                  <li>Mínimas grasas</li>
+                  <li>Digestión rápida</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$145.000</div>
+                    <div class="pv-card__size">COP · 510 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Iso%20Whey%20100%25%20510%20g*%0APrecio%3A%20%24105.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Iso_Whey_952g.png" alt="Iso Whey 952 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Popular</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Isolate · Whey 100%</div>
+                <div class="pv-card__name">prtoteina ISO WHEY 952 G</div>
+                <p class="pv-card__desc">El más vendido de la línea Iso Whey. Mejor relación cantidad/precio del aislado
+                  puro.</p>
+                <ul class="pv-card__feats">
+                  <li>100% aislado</li>
+                  <li>952 g de pureza</li>
+                  <li>Máxima concentración</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$245.000</div>
+                    <div class="pv-card__size">COP · 952 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Iso%20Whey%20100%25%20952%20g*%0APrecio%3A%20%24175.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Iso_Whey_2040g.png" alt="Iso Whey 2040 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--gold">Mega Valor</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Iso Whey 100% · 2040 g</div>
+                <div class="pv-card__name">ISO WHEY 2040 G</div>
+                <p class="pv-card__desc">La presentación profesional del aislado puro. Para atletas de competencia que
+                  no transigen en calidad.</p>
+                <ul class="pv-card__feats">
+                  <li>2040 g de aislado</li>
+                  <li>Nivel competencia</li>
+                  <li>Máxima pureza</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$445.000</div>
+                    <div class="pv-card__size">COP · 2040 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Iso%20Whey%20100%25%202040%20g*%0APrecio%3A%20%24320.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Proteína_Bi-Pro.png" alt="Proteína Bi-Pro">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--new">Consultar</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Bi-Pro · Vainilla</div>
+                <div class="pv-card__name">PROTEÍNA BI-PRO</div>
+                <p class="pv-card__desc">Disponible en 1, 2 y 3 Lbs. Pregunta por disponibilidad y precios de cada
+                  presentación.</p>
+                <ul class="pv-card__feats">
+                  <li>1 Lb · 2 Lbs · 3 Lbs</li>
+                  <li>Proteína premium</li>
+                  <li>Alta biodisponibilidad</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$175.000</div>
+                    <div class="pv-card__size">COP · 2LB</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20precio%20de%3A%0A%0A*Prote%C3%ADna%20Bi-Pro*%0A%C2%BFQu%C3%A9%20presentaciones%20tienen%20disponibles%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── 6. CREATINA ─── -->
+      <section class="pv-section" data-category="creatina">
+        <p class="pv-cat-sub">⚡ Fuerza y Potencia</p>
+        <h2 class="pv-cat-title">CREATINAS</h2>
+        <div class="row g-3">
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Creatina_Monohidratada_Time_150_g.png" alt="Creatina Time 150 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Monohidratada · 150 g</div>
+                <div class="pv-card__name">CREATINA TIME 150 G</div>
+                <p class="pv-card__desc">Creatina monohidratada Time para comenzar tu suplementación. 30 servicios de
+                  5g.</p>
+                <ul class="pv-card__feats">
+                  <li>5g por dosis</li>
+                  <li>30 servicios</li>
+                  <li>Micronizada</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$70.000</div>
+                    <div class="pv-card__size">COP · 150 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Creatina%20Monohidratada%20Time%20150%20g*%0APrecio%3A%20%2445.350%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Creatina_Monohidratada_300_g_Time.png" alt="Creatina Time 300 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Popular</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Monohidratada · 300 g</div>
+                <div class="pv-card__name">CREATINA TIME 300 G</div>
+                <p class="pv-card__desc">La presentación doble de Creatina Time. 60 servicios de 5g al mejor precio.</p>
+                <ul class="pv-card__feats">
+                  <li>5g por dosis</li>
+                  <li>60 servicios</li>
+                  <li>Micronizada</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$105.000</div>
+                    <div class="pv-card__size">COP · 300 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Creatina%20Monohidratada%20300%20g%20Time*%0APrecio%3A%20%2473.500%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Creatina_GMN_Monohidratada_300_g.png" alt="Creatina GMN 300 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Monohidratada · 300 g</div>
+                <div class="pv-card__name">CREATINA GMN 300 G</div>
+                <p class="pv-card__desc">Creatina monohidratada GMN de calidad farmacéutica. 60 servicios de pureza
+                  comprobada.</p>
+                <ul class="pv-card__feats">
+                  <li>Grado farmacéutico</li>
+                  <li>60 servicios</li>
+                  <li>Alta pureza</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$120.000</div>
+                    <div class="pv-card__size">COP · 300 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Creatina%20GMN%20Monohidratada%20300%20g*%0APrecio%3A%20%2481.750%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Creatina_Booster_300_g.png" alt="Creatina Booster 300 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Avanzado</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Creatina Booster · 300 g</div>
+                <div class="pv-card__name">CREATINA BOOSTER 300 G</div>
+                <p class="pv-card__desc">Fórmula avanzada de creatina para mayor rendimiento y potencia explosiva en
+                  cada sesión.</p>
+                <ul class="pv-card__feats">
+                  <li>Fórmula avanzada</li>
+                  <li>Mayor rendimiento</li>
+                  <li>Potencia explosiva</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$110.000</div>
+                    <div class="pv-card__size">COP · 300 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Creatina%20Booster%20300%20g*%0APrecio%3A%20%2478.750%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Creatina_Healthy_3000_150g.png" alt="Creatina Healthy 150 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Healthy 3000 · 150 g</div>
+                <div class="pv-card__name">CREATINA HEALTHY 3000 MGC 150 G</div>
+                <p class="pv-card__desc">Creatina Healthy 3000 mcg en presentación de 150 g. Inicio perfecto para la
+                  suplementación.</p>
+                <ul class="pv-card__feats">
+                  <li>3000 mcg por dosis</li>
+                  <li>150 g</li>
+                  <li>Fácil de usar</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$75.000</div>
+                    <div class="pv-card__size">COP · 150 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Creatina%20Healthy%203000%20150%20g*%0APrecio%3A%20%2450.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Creatina_Healthy_3000_mcg_300g.png" alt="Creatina Healthy 300 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Healthy 3000 · 300 g</div>
+                <div class="pv-card__name">CREATINA HEALTHY 3000 MCG 300 G</div>
+                <p class="pv-card__desc">El formato doble de la creatina Healthy. 60 servicios de 3000 mcg con la mejor
+                  relación precio-calidad.</p>
+                <ul class="pv-card__feats">
+                  <li>3000 mcg por dosis</li>
+                  <li>300 g</li>
+                  <li>60 servicios</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$125.000</div>
+                    <div class="pv-card__size">COP · 300 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Creatina%20Healthy%203000%20mcg%20300%20g*%0APrecio%3A%20%2490.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Creatina_3000_mcg_120_caps.png" alt="Creatina 3000 120 caps">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Cápsulas</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Creatina · 120 cápsulas</div>
+                <div class="pv-card__name">CREATINA 3000 MCG 120 CAPSulas</div>
+                <p class="pv-card__desc">Creatina en cápsulas para quienes prefieren no mezclar. Fácil, práctico y
+                  efectivo.</p>
+                <ul class="pv-card__feats">
+                  <li>120 cápsulas</li>
+                  <li>Sin sabor</li>
+                  <li>Sin mezclar</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$75.000</div>
+                    <div class="pv-card__size">COP · 120 cáps</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Creatina%203000%20mcg%20120%20caps*%0APrecio%3A%20%2452.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+  <!--       <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Creatina_MuscleTech_400_g.png" alt="Creatina MuscleTech">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--gold">Premium</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">MuscleTech · 400 g</div>
+                <div class="pv-card__name">CREATINA MUSCLETECH 400 G</div>
+                <p class="pv-card__desc">La creatina de la marca más reconocida del mundo. Calidad MuscleTech en 400 g.
+                </p>
+                <ul class="pv-card__feats">
+                  <li>Marca reconocida</li>
+                  <li>400 g</li>
+                  <li>Alta calidad</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price review">Consultar</div>
+                    <div class="pv-card__size">Precio disponible</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20precio%20de%3A%0A%0A*Creatina%20MuscleTech%20400%20g*%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Consultar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/Creatina_micronizada_Optimum_Nutrition_300_g.png"
+                  alt="Creatina Optimum Nutrition">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--gold">ON</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Optimum Nutrition · 300 g</div>
+                <div class="pv-card__name">CREATINA MICRONIZADA ON 300 G</div>
+                <p class="pv-card__desc">Creatina micronizada de Optimum Nutrition, la marca de referencia mundial en
+                  suplementación.</p>
+                <ul class="pv-card__feats">
+                  <li>Optimum Nutrition</li>
+                  <li>Micronizada</li>
+                  <li>300 g</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price review">Consultar</div>
+                    <div class="pv-card__size">Precio disponible</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20precio%20de%3A%0A%0A*Creatina%20Micronizada%20Optimum%20Nutrition%20300%20g*%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Consultar</a>
+                </div>
+              </div>
+            </div>
+          </div> -->
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="Img/creastack_600gr.png" alt="Creastack 600 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Stack</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Creastack · 600 g</div>
+                <div class="pv-card__name">CREASTACK 600 G</div>
+                <p class="pv-card__desc">Stack de creatinas en 600 g. Combina múltiples fuentes para máxima saturación
+                  muscular.</p>
+                <ul class="pv-card__feats">
+                  <li>Múltiples creatinas</li>
+                  <li>600 g</li>
+                  <li>Máxima saturación</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$145.000</div>
+                    <div class="pv-card__size">COP · 600g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20precio%20de%3A%0A%0A*Creastack%20600%20g*%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── 7. AMINOÁCIDOS ─── 
+      <section class="pv-section" data-category="aminos">
+        <p class="pv-cat-sub">🔋 Recuperación</p>
+        <h2 class="pv-cat-title">AMINOÁCIDOS Y OTROS</h2>
+        <div class="row g-3">
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/glutamine-fast.jpg" alt="Glutamine Fast 300 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Glutamina · 300 g</div>
+                <div class="pv-card__name">GLUTAMINE FAST 300 G</div>
+                <p class="pv-card__desc">L-Glutamina de liberación rápida. 60 servicios para máxima recuperación
+                  post-entreno.</p>
+                <ul class="pv-card__feats">
+                  <li>60 servicios</li>
+                  <li>Liberación rápida</li>
+                  <li>Recuperación muscular</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$72.700</div>
+                    <div class="pv-card__size">COP · 300 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Glutamine%20Fast%20300%20g*%0APrecio%3A%20%2472.700%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/l-glutamine-240.jpg" alt="L-Glutamine 240 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">L-Glutamina · 240 g</div>
+                <div class="pv-card__name">L-GLUTAMINE 240 G</div>
+                <p class="pv-card__desc">L-Glutamina pura en formato 240 g. Soporte muscular e inmunológico para atletas
+                  activos.</p>
+                <ul class="pv-card__feats">
+                  <li>Glutamina pura</li>
+                  <li>Soporte inmune</li>
+                  <li>240 g</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$50.000</div>
+                    <div class="pv-card__size">COP · 240 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*L-Glutamine%20240%20g*%0APrecio%3A%20%2450.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/l-glutamine-360.jpg" alt="L-Glutamine 360 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Popular</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">L-Glutamina · 360 g</div>
+                <div class="pv-card__name">L-GLUTAMINE 360 G</div>
+                <p class="pv-card__desc">60 servicios de glutamina pura. Recuperación muscular diaria para
+                  entrenamientos frecuentes.</p>
+                <ul class="pv-card__feats">
+                  <li>60 servicios</li>
+                  <li>Recuperación muscular</li>
+                  <li>Soporte intestinal</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$75.000</div>
+                    <div class="pv-card__size">COP · 360 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*L-Glutamine%20360%20g*%0APrecio%3A%20%2475.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/l-glutamina-caps.jpg" alt="L-Glutamina 120 caps">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Cápsulas</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">L-Glutamina · 120 caps</div>
+                <div class="pv-card__name">L-GLUTAMINA 3000 MG 120 CAPS</div>
+                <p class="pv-card__desc">Glutamina en cápsulas de 3000 mg. Práctico, sin sabor y fácil de llevar a donde
+                  vayas.</p>
+                <ul class="pv-card__feats">
+                  <li>3000 mg por dosis</li>
+                  <li>120 cápsulas</li>
+                  <li>Sin sabor</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$52.000</div>
+                    <div class="pv-card__size">COP · 120 cáps</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*L-Glutamina%203000%20mg%20120%20caps*%0APrecio%3A%20%2452.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/l-carnitine.jpg" alt="L-Carnitine 1000 mg">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">L-Carnitina · 60 caplets</div>
+                <div class="pv-card__name">L-CARNITINE 1000 MG</div>
+                <p class="pv-card__desc">1000 mg de L-Carnitina por caplet. Quema de grasa, energía y rendimiento
+                  cardiovascular.</p>
+                <ul class="pv-card__feats">
+                  <li>1000 mg por caplet</li>
+                  <li>Quema de grasa</li>
+                  <li>60 caplets</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$63.000</div>
+                    <div class="pv-card__size">COP · 60 caplets</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*L-Carnitine%201000%20mg%2060%20caplets*%0APrecio%3A%20%2463.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/l-arginine.jpg" alt="L-Arginine HCL 1000 mg">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">L-Arginina · 60 caps</div>
+                <div class="pv-card__name">L-ARGININE HCL 1000 MG</div>
+                <p class="pv-card__desc">HCL de Arginina para mejor flujo sanguíneo, pump muscular y rendimiento
+                  vascular.</p>
+                <ul class="pv-card__feats">
+                  <li>1000 mg por caps</li>
+                  <li>Pump muscular</li>
+                  <li>60 cápsulas</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$48.000</div>
+                    <div class="pv-card__size">COP · 60 caps</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*L-Arginine%20HCL%201000%20mg%2060%20caps*%0APrecio%3A%20%2448.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/bcaa-caps.jpg" alt="BCAA 3000mg 90 caps">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Cápsulas</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">BCAAs · 90 caps</div>
+                <div class="pv-card__name">BCAA AMINO 3000 MG 90 CAPS</div>
+                <p class="pv-card__desc">BCAAs en cápsulas de 3000 mg. Anti-catabolismo y recuperación sin necesidad de
+                  mezclar.</p>
+                <ul class="pv-card__feats">
+                  <li>3000 mg por dosis</li>
+                  <li>90 cápsulas</li>
+                  <li>Sin mezclar</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$50.000</div>
+                    <div class="pv-card__size">COP · 90 caps</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*BCAA%20Amino%203000%20mg%2090%20caps*%0APrecio%3A%20%2450.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/bcaa-192.jpg" alt="BCAAs 192 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">BCAAs · 192 g</div>
+                <div class="pv-card__name">BCAAs 192 G</div>
+                <p class="pv-card__desc">BCAAs en polvo en presentación de 192 g. Leucina, Isoleucina y Valina para
+                  máxima recuperación.</p>
+                <ul class="pv-card__feats">
+                  <li>Ratio 2:1:1</li>
+                  <li>En polvo</li>
+                  <li>Anti-catabólico</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$65.000</div>
+                    <div class="pv-card__size">COP · 192 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*BCAAs%20192%20g*%0APrecio%3A%20%2465.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/bcaa-384.jpg" alt="BCAAs 384 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge">Top Valor</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">BCAAs · 384 g</div>
+                <div class="pv-card__name">BCAAs 384 G</div>
+                <p class="pv-card__desc">El formato doble de BCAAs. Leucina, Isoleucina y Valina 2:1:1 para atletas que
+                  entrenan todos los días.</p>
+                <ul class="pv-card__feats">
+                  <li>Ratio 2:1:1</li>
+                  <li>384 g en polvo</li>
+                  <li>Mejor precio/g</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$103.000</div>
+                    <div class="pv-card__size">COP · 384 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*BCAAs%20384%20g*%0APrecio%3A%20%24103.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+       ─── 8. PRE-ENTRENOS ─── 
+      <section class="pv-section" data-category="pre">
+        <p class="pv-cat-sub">🚀 Energía y Enfoque</p>
+        <h2 class="pv-cat-title">PRE-ENTRENOS</h2>
+        <div class="row g-3">
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/supreme-pre.jpg" alt="Supreme Pre-Entreno 600 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--red">Energía</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Pre-Entreno · 600 g</div>
+                <div class="pv-card__name">SUPREME PRE-ENTRENO 600 G</div>
+                <p class="pv-card__desc">El pre-entreno más completo del catálogo. 600 g de energía explosiva, enfoque y
+                  rendimiento máximo.</p>
+                <ul class="pv-card__feats">
+                  <li>600 g de producto</li>
+                  <li>Energía explosiva</li>
+                  <li>Máximo enfoque</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$71.250</div>
+                    <div class="pv-card__size">COP · 600 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Supreme%20Pre-Entreno%20600%20g*%0APrecio%3A%20%2471.250%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-lg-3 pv-fade">
+            <div class="pv-card">
+              <div class="pv-card__bar"></div>
+              <div class="pv-card__img"><img src="images/power-full.jpg" alt="Power Full 300 g">
+                <div class="pv-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>Imagen</div><span class="pv-card__badge pv-card__badge--red">Power</span>
+              </div>
+              <div class="pv-card__body">
+                <div class="pv-card__cat">Pre-Entreno · 300 g</div>
+                <div class="pv-card__name">POWER FULL 300 G</div>
+                <p class="pv-card__desc">Pre-entreno potente en formato compacto. Energía concentrada para sesiones de
+                  alta intensidad.</p>
+                <ul class="pv-card__feats">
+                  <li>Alta potencia</li>
+                  <li>300 g</li>
+                  <li>Rendimiento máximo</li>
+                </ul>
+                <div class="pv-card__footer">
+                  <div>
+                    <div class="pv-card__price">$60.700</div>
+                    <div class="pv-card__size">COP · 300 g</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20pedir%3A%0A%0A*Power%20Full%20300%20g*%0APrecio%3A%20%2460.700%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank" class="pv-card__buy wa-btn">Comprar</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section> -->
+      <!-- ═══ PROMOCIONES ═══ -->
+      <section
+        style="background:var(--pv-dark);border-top:1px solid var(--pv-border);border-bottom:1px solid var(--pv-border);padding:4rem 0;"
+        id="promociones">
+        <div class="container">
+          <div class="row mb-4">
+            <div class="col-12 text-center">
+              <p
+                style="font-family:var(--pv-font-cond);font-size:.72rem;letter-spacing:5px;color:var(--pv-orange);text-transform:uppercase;margin-bottom:.4rem;">
+                Ofertas Especiales</p>
+              <h2
+                style="font-family:var(--pv-font-display);font-size:clamp(1.8rem,4vw,3rem);letter-spacing:1px;margin-bottom:.6rem;">
+                PROMOCIONES <span style="color:var(--pv-orange)">ACTIVAS</span></h2>
+              <div style="width:44px;height:3px;background:var(--pv-orange);margin:0 auto 1rem;"></div>
+              <p style="color:var(--pv-muted);font-size:.9rem;font-weight:300;">Combos armados para maximizar tus
+                resultados al mejor precio</p>
+            </div>
+          </div>
+          <div class="row g-3 justify-content-center">
+
+            <!-- PROMO 1 — 2x1 Creatina Healthy -->
+            <div class="col-sm-6 col-lg-3 pv-fade">
+              <div class="pv-promo-card"
+                style="background:var(--pv-card);border:1px solid var(--pv-border);border-radius:var(--pv-radius);overflow:hidden;height:100%;display:flex;flex-direction:column;transition:var(--pv-transition);"
+                onmouseover="this.style.borderColor='var(--pv-orange)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 16px 48px rgba(255,98,0,.12)'"
+                onmouseout="this.style.borderColor='var(--pv-border)';this.style.transform='';this.style.boxShadow=''">
+                <!-- IMAGEN PROMO 1 — reemplaza el src con tu imagen -->
+                <div class="pv-promo-img"
+                  style="width:100%;height:220px;overflow:hidden;position:relative;background:#111;">
+                  <img src="Img/Heltfypromo.png" alt="2x1 Creatina Healthy"
+                    style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s;"
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                  <div
+                    style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;color:#555;font-family:var(--pv-font-cond);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;position:absolute;inset:0;background:#111;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
+                      opacity=".3">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                    Agrega imagen de promo
+                  </div>
+                </div>
+                <div style="height:3px;background:linear-gradient(90deg,#39ff14,#00cc00);"></div>
+                <div style="padding:1.2rem;flex:1;display:flex;flex-direction:column;">
+                  <div
+                    style="font-family:var(--pv-font-cond);font-size:.68rem;letter-spacing:3px;color:#39ff14;text-transform:uppercase;margin-bottom:.4rem;">
+                    🔥 Promo 1</div>
+                  <div
+                    style="font-family:var(--pv-font-display);font-size:1.2rem;letter-spacing:1px;margin-bottom:.6rem;line-height:1.1;">
+                    2x1 PARCIAL<br>CREATINA HEALTHY</div>
+                  <p
+                    style="font-size:.8rem;color:var(--pv-muted);line-height:1.55;font-weight:300;margin-bottom:.9rem;">
+                    Lleva 2 Creatina Healthy 300g y paga menos. La creatina más vendida al mejor precio.</p>
+                  <div style="background:#0d0d0d;border-radius:8px;padding:.8rem;margin-bottom:.9rem;">
+                    <div
+                      style="font-size:.7rem;color:var(--pv-muted);font-family:var(--pv-font-cond);letter-spacing:1px;margin-bottom:.3rem;">
+                      2 × Creatina Healthy 300g</div>
+                    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
+                      <span style="font-size:.8rem;color:var(--pv-muted);text-decoration:line-through;">$252.000</span>
+                      <span style="font-family:var(--pv-font-display);font-size:1.6rem;color:#39ff14;">$219.000</span>
+                    </div>
+                    <div style="font-size:.65rem;color:var(--pv-muted);margin-top:.2rem;">Ahorras $33.000 COP</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20la%20PROMO%3A%0A%0A%F0%9F%94%A5%202x1%20Creatina%20Healthy%20300g%0APrecio%20promo%3A%20%24219.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank"
+                    style="background:#25D366;color:#000;font-family:var(--pv-font-cond);font-weight:700;font-size:.76rem;letter-spacing:1.5px;text-transform:uppercase;padding:.6rem 1rem;border-radius:4px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:auto;"
+                    onmouseover="this.style.background='#1ebe5d'" onmouseout="this.style.background='#25D366'">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                    </svg>
+                    Pedir Promo
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- PROMO 2 — Stack Principiante -->
+            <div class="col-sm-6 col-lg-3 pv-fade">
+              <div class="pv-promo-card"
+                style="background:var(--pv-card);border:1px solid var(--pv-border);border-radius:var(--pv-radius);overflow:hidden;height:100%;display:flex;flex-direction:column;transition:var(--pv-transition);"
+                onmouseover="this.style.borderColor='var(--pv-orange)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 16px 48px rgba(255,98,0,.12)'"
+                onmouseout="this.style.borderColor='var(--pv-border)';this.style.transform='';this.style.boxShadow=''">
+                <!-- IMAGEN PROMO 2 — reemplaza el src con tu imagen -->
+                <div style="width:100%;height:220px;overflow:hidden;position:relative;background:#111;">
+                  <img src="Img/CreatinaTime_Titan Army.png" alt="Stack Principiante"
+                    style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s;"
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                  <div
+                    style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;color:#555;font-family:var(--pv-font-cond);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;position:absolute;inset:0;background:#111;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
+                      opacity=".3">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                    Agrega imagen de promo
+                  </div>
+                </div>
+                <div style="height:3px;background:linear-gradient(90deg,var(--pv-orange),var(--pv-orange-light));">
+                </div>
+                <div style="padding:1.2rem;flex:1;display:flex;flex-direction:column;">
+                  <div
+                    style="font-family:var(--pv-font-cond);font-size:.68rem;letter-spacing:3px;color:var(--pv-orange);text-transform:uppercase;margin-bottom:.4rem;">
+                    💊 Promo 2</div>
+                  <div
+                    style="font-family:var(--pv-font-display);font-size:1.2rem;letter-spacing:1px;margin-bottom:.6rem;line-height:1.1;">
+                    STACK<br>PRINCIPIANTE</div>
+                  <p
+                    style="font-size:.8rem;color:var(--pv-muted);line-height:1.55;font-weight:300;margin-bottom:.9rem;">
+                    El combo ideal para empezar. Proteína + creatina, todo lo que necesitas en un solo pedido.</p>
+                  <div style="background:#0d0d0d;border-radius:8px;padding:.8rem;margin-bottom:.9rem;">
+                    <div
+                      style="font-size:.7rem;color:var(--pv-muted);font-family:var(--pv-font-cond);letter-spacing:1px;margin-bottom:.3rem;">
+                      Titan Army 2 Lbs + Creatina Time 150g</div>
+                    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
+                      <span style="font-size:.8rem;color:var(--pv-muted);text-decoration:line-through;">$132.230</span>
+                      <span
+                        style="font-family:var(--pv-font-display);font-size:1.6rem;color:var(--pv-orange);">$119.000</span>
+                    </div>
+                    <div style="font-size:.65rem;color:var(--pv-muted);margin-top:.2rem;">Ahorras $13.230 COP</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20la%20PROMO%3A%0A%0A%F0%9F%92%8A%20Stack%20Principiante%0ATitan%20Army%202%20Lbs%20%2B%20Creatina%20Time%20150g%0APrecio%20promo%3A%20%24119.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank"
+                    style="background:#25D366;color:#000;font-family:var(--pv-font-cond);font-weight:700;font-size:.76rem;letter-spacing:1.5px;text-transform:uppercase;padding:.6rem 1rem;border-radius:4px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:auto;"
+                    onmouseover="this.style.background='#1ebe5d'" onmouseout="this.style.background='#25D366'">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                    </svg>
+                    Pedir Promo
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- PROMO 3 — Stack Élite -->
+            <div class="col-sm-6 col-lg-3 pv-fade">
+              <div class="pv-promo-card"
+                style="background:var(--pv-card);border:1px solid var(--pv-border);border-radius:var(--pv-radius);overflow:hidden;height:100%;display:flex;flex-direction:column;transition:var(--pv-transition);"
+                onmouseover="this.style.borderColor='var(--pv-orange)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 16px 48px rgba(255,98,0,.12)'"
+                onmouseout="this.style.borderColor='var(--pv-border)';this.style.transform='';this.style.boxShadow=''">
+                <!-- IMAGEN PROMO 3 — esta es la que ya tienes hecha -->
+                <div style="width:100%;height:220px;overflow:hidden;position:relative;background:#111;">
+                  <img src="Img/CreatinaStack_IsolateGourmate.png" alt="Stack Élite"
+                    style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s;"
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                  <div
+                    style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;color:#555;font-family:var(--pv-font-cond);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;position:absolute;inset:0;background:#111;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
+                      opacity=".3">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                    Agrega imagen de promo
+                  </div>
+                </div>
+                <div style="height:3px;background:linear-gradient(90deg,#b8860b,#ffd700);"></div>
+                <div style="padding:1.2rem;flex:1;display:flex;flex-direction:column;">
+                  <div
+                    style="font-family:var(--pv-font-cond);font-size:.68rem;letter-spacing:3px;color:#ffd700;text-transform:uppercase;margin-bottom:.4rem;">
+                    🏆 Promo 3</div>
+                  <div
+                    style="font-family:var(--pv-font-display);font-size:1.2rem;letter-spacing:1px;margin-bottom:.6rem;line-height:1.1;">
+                    STACK<br>ÉLITE</div>
+                  <p
+                    style="font-size:.8rem;color:var(--pv-muted);line-height:1.55;font-weight:300;margin-bottom:.9rem;">
+                    Lo mejor del catálogo en un combo. Para atletas que exigen máxima calidad.</p>
+                  <div style="background:#0d0d0d;border-radius:8px;padding:.8rem;margin-bottom:.9rem;">
+                    <div
+                      style="font-size:.7rem;color:var(--pv-muted);font-family:var(--pv-font-cond);letter-spacing:1px;margin-bottom:.3rem;">
+                      Isolate Gourmet 2 Lbs + Creastack 600g</div>
+                    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
+                      <span style="font-size:.8rem;color:var(--pv-muted);text-decoration:line-through;">$352.150</span>
+                      <span style="font-family:var(--pv-font-display);font-size:1.6rem;color:#ffd700;">$319.000</span>
+                    </div>
+                    <div style="font-size:.65rem;color:var(--pv-muted);margin-top:.2rem;">Ahorras $33.150 COP</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20la%20PROMO%3A%0A%0A%F0%9F%8F%86%20Stack%20%C3%89lite%0AIsolate%20Gourmet%202%20Lbs%20%2B%20Creastack%20600g%0APrecio%20promo%3A%20%24319.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank"
+                    style="background:#25D366;color:#000;font-family:var(--pv-font-cond);font-weight:700;font-size:.76rem;letter-spacing:1.5px;text-transform:uppercase;padding:.6rem 1rem;border-radius:4px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:auto;"
+                    onmouseover="this.style.background='#1ebe5d'" onmouseout="this.style.background='#25D366'">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                    </svg>
+                    Pedir Promo
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- PROMO 4 — Combo Proteína + Creatina -->
+            <div class="col-sm-6 col-lg-3 pv-fade">
+              <div class="pv-promo-card"
+                style="background:var(--pv-card);border:1px solid var(--pv-border);border-radius:var(--pv-radius);overflow:hidden;height:100%;display:flex;flex-direction:column;transition:var(--pv-transition);"
+                onmouseover="this.style.borderColor='var(--pv-orange)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 16px 48px rgba(255,98,0,.12)'"
+                onmouseout="this.style.borderColor='var(--pv-border)';this.style.transform='';this.style.boxShadow=''">
+                <!-- IMAGEN PROMO 4 — reemplaza el src con tu imagen -->
+                <div style="width:100%;height:220px;overflow:hidden;position:relative;background:#111;">
+                  <img src="Img/CreatinaHealthy_TitanArmy.png" alt="Combo Proteína + Creatina"
+                    style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s;"
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                  <div
+                    style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;color:#555;font-family:var(--pv-font-cond);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;position:absolute;inset:0;background:#111;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
+                      opacity=".3">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                    Agrega imagen de promo
+                  </div>
+                </div>
+                <div style="height:3px;background:linear-gradient(90deg,#4361ee,#7b8cff);"></div>
+                <div style="padding:1.2rem;flex:1;display:flex;flex-direction:column;">
+                  <div
+                    style="font-family:var(--pv-font-cond);font-size:.68rem;letter-spacing:3px;color:#7b8cff;text-transform:uppercase;margin-bottom:.4rem;">
+                    💪 Promo 4</div>
+                  <div
+                    style="font-family:var(--pv-font-display);font-size:1.2rem;letter-spacing:1px;margin-bottom:.6rem;line-height:1.1;">
+                    COMBO PROTEÍNA<br>+ CREATINA</div>
+                  <p
+                    style="font-size:.8rem;color:var(--pv-muted);line-height:1.55;font-weight:300;margin-bottom:.9rem;">
+                    La dupla perfecta para ganar músculo y fuerza al mismo tiempo.</p>
+                  <div style="background:#0d0d0d;border-radius:8px;padding:.8rem;margin-bottom:.9rem;">
+                    <div
+                      style="font-size:.7rem;color:var(--pv-muted);font-family:var(--pv-font-cond);letter-spacing:1px;margin-bottom:.3rem;">
+                      Titan Army 2 Lbs + Creatina Healthy 300g</div>
+                    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
+                      <span style="font-size:.8rem;color:var(--pv-muted);text-decoration:line-through;">$194.740</span>
+                      <span style="font-family:var(--pv-font-display);font-size:1.6rem;color:#7b8cff;">$179.000</span>
+                    </div>
+                    <div style="font-size:.65rem;color:var(--pv-muted);margin-top:.2rem;">Ahorras $15.740 COP</div>
+                  </div>
+                  <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20la%20PROMO%3A%0A%0A%F0%9F%92%AA%20Combo%20Prote%C3%ADna%20%2B%20Creatina%0ATitan%20Army%202%20Lbs%20%2B%20Creatina%20Healthy%20300g%0APrecio%20promo%3A%20%24179.000%20COP%0A%0A%C2%BFEst%C3%A1%20disponible%3F"
+                    target="_blank"
+                    style="background:#25D366;color:#000;font-family:var(--pv-font-cond);font-weight:700;font-size:.76rem;letter-spacing:1.5px;text-transform:uppercase;padding:.6rem 1rem;border-radius:4px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:auto;"
+                    onmouseover="this.style.background='#1ebe5d'" onmouseout="this.style.background='#25D366'">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                    </svg>
+                    Pedir Promo
+                  </a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /container -->
+  </main>
+
+  <!-- ═══ WHY US ═══ -->
+  <section class="pv-why" id="nosotros">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-6">
+          <p
+            style="font-family:var(--pv-font-cond);font-size:.72rem;letter-spacing:5px;color:var(--pv-orange);text-transform:uppercase;margin-bottom:.4rem;">
+            ¿Por qué ProVault?</p>
+          <h2
+            style="font-family:var(--pv-font-display);font-size:clamp(1.8rem,4vw,3rem);letter-spacing:1px;margin-bottom:.6rem;">
+            TU RENDIMIENTO ES <span style="color:var(--pv-orange)">NUESTRA MISIÓN</span></h2>
+          <div style="width:44px;height:3px;background:var(--pv-orange);margin-bottom:1.2rem;"></div>
+          <p style="color:var(--pv-muted);font-size:.9rem;font-weight:300;">No vendemos suplementos. Entregamos
+            resultados respaldados por ciencia del deporte.</p>
+        </div>
+      </div>
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3 pv-fade">
+          <div class="pv-why__card"><span class="pv-why__icon">🏆</span>
+            <div class="pv-why__title">Calidad Premium</div>
+            <p class="pv-why__text">Solo ingredientes certificados de la más alta pureza. Sin rellenos innecesarios.</p>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 pv-fade">
+          <div class="pv-why__card"><span class="pv-why__icon">🚚</span>
+            <div class="pv-why__title">Envío Rápido</div>
+            <p class="pv-why__text">Despachos en 24-48 horas. Tu suplemento llega cuando lo necesitas.</p>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 pv-fade">
+          <div class="pv-why__card"><span class="pv-why__icon">💪</span>
+            <div class="pv-why__title">Resultados Reales</div>
+            <p class="pv-why__text">Formulaciones validadas por nutrición deportiva con propósito concreto.</p>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 pv-fade">
+          <div class="pv-why__card"><span class="pv-why__icon">🔒</span>
+            <div class="pv-why__title">Garantía Total</div>
+            <p class="pv-why__text">30 días de garantía. Sin preguntas, sin problemas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CTA ═══ -->
+  <section class="pv-cta">
+    <div class="pv-cta__bg"></div>
+    <div class="container position-relative">
+      <p
+        style="font-family:var(--pv-font-cond);font-size:.72rem;letter-spacing:5px;color:var(--pv-orange);text-transform:uppercase;margin-bottom:.8rem;">
+        Habla con nosotros</p>
+      <h2 class="pv-cta__title">¿LISTO PARA <span style="color:var(--pv-orange)">SUPERARTE?</span></h2>
+      <p class="pv-cta__sub">Escríbenos por WhatsApp y te asesoramos sin costo. Encuentra el suplemento ideal para tu
+        objetivo.</p>
+      <a href="https://wa.me/573222348168?text=%C2%A1Hola%20ProVault!%20Quiero%20asesor%C3%ADa%20para%20elegir%20el%20suplemento%20ideal%20para%20mi%20objetivo."
+        target="_blank" class="pv-cta__wa">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+        </svg>
+        Escribir al WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="pv-footer">
+    <div class="container">
+      <div class="row align-items-center gy-3">
+        <div class="col-md-6">
+          <div class="pv-footer__brand">Pro<span>Vault</span></div>
+          <div class="pv-footer__tag">Tu bóveda de rendimiento · Bogotá, Colombia</div>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <a href="https://wa.me/573222348168" target="_blank"
+            style="color:var(--pv-muted);font-size:.82rem;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg>
+            +57 322 234 8168
+          </a>
+        </div>
+      </div>
+      <hr style="border-color:var(--pv-border);margin:1.4rem 0;">
+      <div class="text-center pv-footer__copy">© 2025 ProVault · Todos los derechos reservados</div>
+    </div>
+  </footer>
+
+  <!-- ═══ FLOAT WA ═══ -->
+  <a href="https://wa.me/573222348168?text=Hola%20ProVault!%20Quiero%20informaci%C3%B3n." target="_blank"
+    class="pv-float" title="WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+      <path
+        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+    </svg>
+  </a>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ── INJECT WA SVG INTO BUY BUTTONS ──
+    const WA = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`;
+    document.querySelectorAll('.wa-btn').forEach(b => b.innerHTML = WA + ' ' + b.textContent.trim());
+
+    // ── PLACEHOLDER LOGIC ──
+    document.querySelectorAll('.pv-card__img img').forEach(img => {
+      const placeholder = img.nextElementSibling;
+      if (!img.src || img.src.endsWith('/')) {
+        img.style.display = 'none';
+        if (placeholder) placeholder.style.display = 'flex';
+      }
+      img.addEventListener('error', () => {
+        img.style.display = 'none';
+        if (placeholder) placeholder.style.display = 'flex';
+      });
+      img.addEventListener('load', () => {
+        img.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      });
+    });
+
+    // ── FILTER ──
+    const filterBtns = document.querySelectorAll('.pv-filter__btn');
+    const sections = document.querySelectorAll('[data-category]');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        sections.forEach(sec => {
+          const show = f === 'all' || sec.dataset.category === f;
+          sec.style.display = show ? '' : 'none';
+        });
+      });
+    });
+
+    // ── SCROLL FADE ──
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('on'), i * 60);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.pv-fade').forEach(el => observer.observe(el));
+  </script>
+</body>
+
+</html>
